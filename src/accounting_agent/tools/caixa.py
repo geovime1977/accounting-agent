@@ -15,6 +15,10 @@ class FalhaDeFerramenta(RuntimeError):
     """Falha recuperável: volta ao modelo como observação."""
 
 
+def assinatura(lanc: Lancamento) -> str:
+    return str(sorted((p.conta, p.tipo, str(p.valor.normalize())) for p in lanc.partidas))
+
+
 @dataclass
 class Caixa:
     operacao: str
@@ -24,6 +28,7 @@ class Caixa:
     encerramento: str | None = None
     novo_plano: list[Etapa] | None = None
     consultou_plano: bool = False
+    validado: str | None = None  # assinatura das partidas aprovadas pela validação
 
     def ferramentas(self) -> list[BaseTool]:
         caixa = self
@@ -44,8 +49,9 @@ class Caixa:
         def validar_lancamento(etapa: int, partidas: list[Partida], historico: str, justificativa: str) -> str:
             """Confere uma proposta de lançamento sem gravar: contas, partidas dobradas e valor.
             Use antes de registrar. etapa: número da etapa do plano."""
-            erros = validacao.validar(
-                Lancamento(partidas=partidas, historico=historico, justificativa=justificativa), caixa.operacao)
+            lanc = Lancamento(partidas=partidas, historico=historico, justificativa=justificativa)
+            erros = validacao.validar(lanc, caixa.operacao)
+            caixa.validado = None if erros else assinatura(lanc)
             return json.dumps({"valido": not erros, "erros": erros}, ensure_ascii=False)
 
         @tool
@@ -58,6 +64,8 @@ class Caixa:
                 raise FalhaDeFerramenta("Consulte o plano de contas antes de registrar.")
             lanc = Lancamento(partidas=partidas, historico=historico, justificativa=justificativa)
             erros = validacao.validar(lanc, caixa.operacao)
+            if not erros and caixa.validado != assinatura(lanc):
+                raise FalhaDeFerramenta("Valide estas mesmas partidas com validar_lancamento antes de registrar.")
             if erros:
                 raise FalhaDeFerramenta("Lançamento recusado: " + " ".join(erros))
             caixa.lancamento = caixa._gravar(lanc)

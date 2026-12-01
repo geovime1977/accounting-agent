@@ -65,6 +65,7 @@ def rodar(tmp_path):
 
 
 CONSULTA = chamada("consultar_plano_de_contas", {"etapa": 1}, 1)
+VALIDA = chamada("validar_lancamento", args(), 2)
 FIM = AIMessage("Lançamento registrado.")
 
 
@@ -111,13 +112,13 @@ def test_fluxo_feliz(rodar):
 
 
 def test_falha_temporaria_e_recuperada(rodar):
-    r, *_ = rodar([CONSULTA, CONSULTA, chamada("registrar_lancamento", args(), 3), FIM],
+    r, *_ = rodar([CONSULTA, CONSULTA, VALIDA, chamada("registrar_lancamento", args(), 3), FIM],
                   falhas={"consultar_plano_de_contas": 1})
     assert r.status == "registrado" and r.chamadas.count("consultar_plano_de_contas") == 2
 
 
 def test_dado_invalido_volta_ao_modelo(rodar):
-    r, _, llm = rodar([CONSULTA, chamada("registrar_lancamento", args(valor_credito="1.00"), 2),
+    r, _, llm = rodar([CONSULTA, chamada("registrar_lancamento", args(valor_credito="1.00"), 2), VALIDA,
                        chamada("registrar_lancamento", args(), 3), FIM])
     assert r.status == "registrado"
     assert "Lançamento recusado" in llm.vistas[2][-1].content and llm.vistas[2][-1].status == "error"
@@ -125,7 +126,7 @@ def test_dado_invalido_volta_ao_modelo(rodar):
 
 def test_nao_registra_sem_consultar_nem_duas_vezes(rodar):
     reg = chamada("registrar_lancamento", args(), 2)
-    r, caixa, _ = rodar([reg, CONSULTA, reg, reg, FIM])
+    r, caixa, _ = rodar([reg, CONSULTA, VALIDA, reg, reg, FIM])
     assert r.status == "registrado" and caixa.arquivo_diario.read_text().count("\n") == 1
 
 
@@ -156,6 +157,28 @@ def test_erro_do_modelo_nao_trava(rodar):
 
 def test_replanejamento(rodar):
     novo = [{"numero": 1, "descricao": "Outra", "ferramenta": "nenhuma", "motivo": "falhou"}]
-    r, *_ = rodar([chamada("ajustar_plano", {"motivo": "falha", "etapas": novo}, 1), CONSULTA,
+    r, *_ = rodar([chamada("ajustar_plano", {"motivo": "falha", "etapas": novo}, 1), CONSULTA, VALIDA,
                    chamada("registrar_lancamento", args(), 3), FIM])
     assert r.status == "registrado" and r.plano[0].descricao == "Outra"
+
+
+def test_registrar_exige_validacao_das_mesmas_partidas(rodar):
+    reg = chamada("registrar_lancamento", args(), 3)
+    outra = chamada("validar_lancamento", args(credito="1.1.1"), 2)
+    r, _, llm = rodar([CONSULTA, outra, reg, VALIDA, reg, FIM])
+    assert r.status == "registrado" and "Valide estas mesmas partidas" in llm.vistas[3][-1].content
+
+
+def test_andamento_percorre_o_plano(rodar):
+    r, *_ = rodar([CONSULTA, VALIDA, chamada("registrar_lancamento", args(), 3), FIM])
+    assert r.etapas_pendentes == []
+    r, *_ = rodar([chamada("encerrar_sem_lancamento", {"motivo": "sem valor"}, 1)], op="Paguei o aluguel.")
+    assert r.etapas_pendentes == [1, 2]
+
+
+def test_validacao_negativa_nao_conclui_etapa():
+    from accounting_agent.agents.andamento import Andamento
+    from accounting_agent.modelos import Etapa
+    a = Andamento([Etapa(numero=1, descricao="v", ferramenta="validar_lancamento", motivo="m")])
+    assert "falhou" in a.marcar("validar_lancamento", False) and a.pendentes == [1]
+    assert "concluída" in a.marcar("validar_lancamento", True) and a.pendentes == []

@@ -8,6 +8,7 @@ from ..config import Config
 from ..modelos import Etapa, Plano
 from ..registro import Registro
 from ..tools.caixa import Caixa
+from .andamento import Andamento
 from .planejador import planejar
 
 INSTRUCOES = """Você é um agente contábil brasileiro que faz um lançamento em partidas dobradas.
@@ -33,6 +34,7 @@ class Resultado:
     iteracoes: int = 0
     chamadas: list[str] = field(default_factory=list)
     tokens: int = 0
+    etapas_pendentes: list[int] = field(default_factory=list)
 
 
 def _texto_plano(etapas: list[Etapa]) -> str:
@@ -59,6 +61,7 @@ def _loop(operacao: str, plano: Plano, llm, cfg: Config, registro: Registro, cai
     mensagens = [SystemMessage(INSTRUCOES),
                  HumanMessage(f"<operacao>\n{operacao}\n</operacao>\n\nPlano:\n{_texto_plano(plano.etapas)}")]
     falhas = 0
+    andamento = Andamento(r.plano)
 
     for i in range(1, cfg.max_iteracoes + 1):
         r.iteracoes = i
@@ -74,6 +77,7 @@ def _loop(operacao: str, plano: Plano, llm, cfg: Config, registro: Registro, cai
         if not resposta.tool_calls and not getattr(resposta, "invalid_tool_calls", None):
             if caixa.lancamento:
                 r.status, r.mensagem = "registrado", str(resposta.text).strip()
+                andamento.concluir_raciocinio()
                 break
             falhas += 1
             registro("OBSERVACAO", f"iteração {i}: resposta sem ferramenta e sem lançamento; cobrando ação")
@@ -87,11 +91,15 @@ def _loop(operacao: str, plano: Plano, llm, cfg: Config, registro: Registro, cai
             registro("ACAO", f"iteração {i}: {chamada['name']} {json.dumps(chamada['args'], ensure_ascii=False)}")
             r.chamadas.append(chamada["name"])
             ok, observacao = caixa.executar(chamada["name"], chamada["args"])
+            aprovada = ok and not observacao.startswith('{"valido": false')
             falhas = 0 if ok else falhas + 1
             registro("OBSERVACAO" if ok else "FALHA", observacao)
+            if progresso := andamento.marcar(chamada["name"], aprovada):
+                registro("PROGRESSO", progresso)
             mensagens.append(ToolMessage(observacao, tool_call_id=chamada["id"], status="success" if ok else "error"))
             if caixa.novo_plano:
                 r.plano, caixa.novo_plano = caixa.novo_plano, None
+                andamento = Andamento(r.plano)
                 registro("REPLANO", _texto_plano(r.plano))
 
         if caixa.encerramento:
@@ -101,10 +109,11 @@ def _loop(operacao: str, plano: Plano, llm, cfg: Config, registro: Registro, cai
             r.status, r.mensagem = "falhas_seguidas", f"Encerrado após {falhas} falhas seguidas, sem inventar resultado."
             break
 
-    r.lancamento = caixa.lancamento
+    r.lancamento, r.etapas_pendentes = caixa.lancamento, andamento.pendentes
     if r.status == "limite_de_iteracoes":
         r.mensagem = f"Limite de {cfg.max_iteracoes} iterações atingido."
     if caixa.lancamento and r.status in ("limite_de_iteracoes", "falhas_seguidas"):
         r.status, r.mensagem = "registrado", r.mensagem + " O lançamento já estava registrado e validado."
+    registro("PLANO FIM", f"etapas pendentes: {r.etapas_pendentes or 'nenhuma'}")
     registro("FIM", f"{r.status}: {r.mensagem}", iteracoes=r.iteracoes, tokens=r.tokens)
     return r

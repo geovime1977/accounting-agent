@@ -27,3 +27,9 @@ Resposta: Não informado
 Sem contexto: Despesa administrativa — material de escritório e impressão (papel e toner): **R$ 480,00**.
 
 Com o plano de contas no prompt: 4.1.1 — Despesa com material de escritório: R$ 480.
+
+## O que observei
+
+1. **Repetição:** três respostas com o mesmo sentido e redação diferente na terceira ("Material de expediente" no lugar de "Despesa administrativa"). Quem lê entende; um sistema que compara texto quebraria. Por isso o agente usa saída estruturada e código de conta.
+2. **Dado externo:** o modelo não inventou o saldo, nem sob pressão para responder só o número. O risco descrito na aula existe, mas não apareceu neste modelo nesta amostra de duas chamadas. Ele também não tinha como acertar: o dado só chega por ferramenta.
+3. **Contexto:** com o plano de contas a resposta passou a trazer o código 4.1.1. Sem ele, a conta foi genérica.
