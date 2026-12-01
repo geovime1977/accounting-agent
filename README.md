@@ -38,6 +38,7 @@ texto livre -> planejador (saída estruturada) -> agent loop -> lançamento vali
 |---|---|---|
 | Plano | `agents/planejador.py` | LLM, em formato `Plano` |
 | Loop | `agents/executor.py` | LLM escolhe a ferramenta; o código limita e encerra |
+| Andamento do plano | `agents/andamento.py` | código |
 | Plano de contas | `tools/plano_contas.py` | código, só por ferramenta |
 | Validação | `tools/validacao.py` | código |
 | Gravação | `tools/caixa.py` | código, só se a validação passar |
