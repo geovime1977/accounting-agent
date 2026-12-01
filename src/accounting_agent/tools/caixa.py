@@ -57,7 +57,8 @@ class Caixa:
         @tool
         def registrar_lancamento(etapa: int, partidas: list[Partida], historico: str, justificativa: str) -> str:
             """Grava o lançamento no diário. A validação roda de novo e recusa dado inválido.
-            Só pode ser usada uma vez por operação. etapa: número da etapa do plano."""
+            Aceita um único registro com sucesso por operação. Chamada que falhou não gravou nada:
+            pode e deve ser repetida. etapa: número da etapa do plano."""
             if caixa.lancamento:
                 raise FalhaDeFerramenta("Já existe lançamento registrado para esta operação.")
             if not caixa.consultou_plano:
@@ -95,7 +96,7 @@ class Caixa:
             return False, f"Ferramenta inexistente: {nome}. Disponíveis: {', '.join(por_nome)}."
         if self.falhas_simuladas.get(nome, 0) > 0:
             self.falhas_simuladas[nome] -= 1
-            return False, f"Erro temporário em {nome}: serviço indisponível (falha simulada). Tente novamente."
+            return False, f"Erro temporário em {nome}: serviço indisponível (falha simulada). Nada foi gravado. Tente novamente."
         try:
             return True, str(por_nome[nome].invoke(argumentos))
         except (FalhaDeFerramenta, ValidationError, ValueError, TypeError, ArithmeticError) as e:

@@ -15,7 +15,7 @@ AQUI = Path(__file__).parent
 
 
 def acertou(caso: dict, r) -> bool:
-    if r.status != caso["status"]:
+    if r.status not in caso["status"].split("|"):
         return False
     if r.status != "registrado":
         return r.lancamento is None
@@ -32,7 +32,7 @@ def main() -> None:
         certos, tokens, passos, status = 0, 0, 0, Counter()
         for _ in range(n):
             with tempfile.TemporaryDirectory() as d:
-                r = executar(caso["texto"], llm, cfg, Registro(silencioso=True), Caixa(caso["texto"], Path(d) / "x.jsonl"))
+                r = executar(caso["texto"], llm, cfg, Registro(silencioso=True), Caixa(caso["texto"], Path(d) / "x.jsonl", dict(caso.get("falhas", {}))))
             ok = acertou(caso, r)
             certos += ok
             tokens += r.tokens
@@ -41,7 +41,7 @@ def main() -> None:
             if not ok:
                 print("  ERRO", caso["id"], r.status, r.mensagem, r.lancamento and r.lancamento["partidas"])
         total.update(certos=certos, rodadas=n, tokens=tokens)
-        linha = f"| {caso['id']} | {caso['status']} | {certos}/{n} | {passos / n:.1f} | {tokens // n} |"
+        linha = f"| {caso['id']} | {caso['status'].replace('|', ' ou ')} | {certos}/{n} | {passos / n:.1f} | {tokens // n} |"
         print(linha, flush=True)
         linhas.append(linha)
     cab = (f"# Avaliação contra o gabarito\n\nModelo {cfg.modelo}, {n} repetições por caso.\n\n"

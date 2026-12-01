@@ -182,3 +182,10 @@ def test_validacao_negativa_nao_conclui_etapa():
     a = Andamento([Etapa(numero=1, descricao="v", ferramenta="validar_lancamento", motivo="m")])
     assert "falhou" in a.marcar("validar_lancamento", False) and a.pendentes == [1]
     assert "concluída" in a.marcar("validar_lancamento", True) and a.pendentes == []
+
+
+def test_replanejar_nao_zera_falhas(rodar):
+    novo = [{"numero": 1, "descricao": "x", "ferramenta": "nenhuma", "motivo": "m"}]
+    ruim, aj = chamada("ferramenta_inventada", {}, 1), chamada("ajustar_plano", {"motivo": "f", "etapas": novo}, 2)
+    r, *_ = rodar([ruim, aj, ruim, aj, ruim, aj])
+    assert r.status == "falhas_seguidas" and r.iteracoes == 5
