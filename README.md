@@ -52,3 +52,21 @@ Todo lançamento sai como "pendente de conferência humana".
 `src/accounting_agent/` (`llm`, `agents`, `tools`, `skills`, `config.py`), `tests/`, `docs/` (relatório, experimentos, evidências), `avaliacao/` (casos, gabarito e resultado). A pasta `skills` fica reservada para o Ciclo 2.
 
 Licença MIT.
+
+## Exemplos de Uso
+
+### Instalação
+```bash
+uv venv && uv sync
+```
+
+### Executar
+```bash
+# veja o README ou os arquivos principais do projeto
+```
+
+### Benchmark
+<!-- TODO: adicionar métricas de desempenho -->
+
+### Caso Real
+<!-- TODO: adicionar caso real de aplicação -->
