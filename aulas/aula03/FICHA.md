@@ -1,6 +1,6 @@
 # Ficha de estudo — Aula 3 · Tools e function calling (prévia)
 
-**Status:** a aula ao vivo ainda não aconteceu. O encontro de 09/12/2026 fechou a Aula 2, e a Aula 3 começa no encontro seguinte. Esta ficha sai dos 4 notebooks publicados. Revisar depois da aula.
+**Atenção, gravação × conteúdo:** a gravação de 09/12, chamada "Aula 3 - Tools e function calling", foi usada para **terminar a Aula 2** (critérios de parada, notebooks da Aula 2, prompt injection). O conteúdo de tools começa no próximo encontro. O que foi dito na gravação está resumido na [ficha da Aula 2](../aula02/FICHA.md#o-que-o-professor-reforçou-no-encontro-de-0912-gravação-aula-3). Esta ficha segue a programação e os notebooks `Aula03_*`. Revisar depois da aula ao vivo.
 **Notebooks:** `Aula03_01` (schemas), `Aula03_02` (seleção de ferramentas), `Aula03_03` (tratamento de erros), `Aula03_04` (exercício AccountingAgent 0.3)
 
 ## Em uma frase

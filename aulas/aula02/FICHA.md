@@ -80,7 +80,10 @@ xychart-beta
 - **Exercício 0.2 (avaliado):** `Estado.registrar` e `repetiu_acao`, `verificar_parada`, loop com `ErroFerramenta` virando observação; desafio extra `orcamento_esgotado`. 6/6 testes. Rodado no Colab e localmente.
 - **Experimento próprio (seção 7 do `Aula02_01`):** defesa em camadas contra prompt injection — filtro de sinais sem LLM, prompt com caminho de recusa, contas restritas no esquema (`Literal`), regras contábeis no código e decisão final aceito/recusado/revisão humana. **7/10 → 10/10** na bateria de 10 casos.
 
-## O que o professor reforçou no encontro de 09/12 (fechamento da Aula 2)
+## O que o professor reforçou no encontro de 09/12 (gravação "Aula 3")
+
+A gravação leva o nome "Aula 3", mas o encontro terminou a Aula 2. Por isso o resumo está aqui.
+
 - **Entrega do desafio do Ciclo 1:** repositório GitHub **público**, prazo **05/01/2027** (a data de 16/12 que aparece na plataforma não vale). O relatório fica no próprio repositório.
 - **Quem encerra o loop é o código**, não o modelo. Uma máquina de estados pode controlar as transições. Também é preciso **retomar de onde parou**, para não refazer tudo.
 - **O oposto da parada:** o modelo diz que terminou, mas o código confere e vê que falta um artefato. Nesse caso o código devolve ao modelo e manda continuar.
