@@ -91,6 +91,11 @@ A gravação leva o nome "Aula 3", mas o encontro terminou a Aula 2. Por isso o 
 - **Prompt injection:** a entrada do usuário é sempre dado, mesmo de usuário interno. Num agente que opera um sistema, a defesa é a **lista de operações permitidas** (menor privilégio: tudo é proibido, exceto o permitido). MCP não resolve isso sozinho, porque quem acessa o MCP é o agente.
 - O colega Rafael chegou à mesma ideia da seção 7: contas como `Literal` e uma categoria de recusa no esquema.
 - Prompt não é intercambiável entre modelos. LangChain evita ficar preso a um fornecedor.
+- **Erro de formato:** quando o dado volta no formato errado, o código rejeita e pede ao modelo para refazer, mas com **limite de tentativas**, senão vira outro loop gastando tokens.
+- **Tags × Markdown:** tags (`<papel>...</papel>`) gastam alguns tokens a mais que `###`; pouco por chamada, muito em milhões de execuções. Os modelos leem bem Markdown. É questão de estilo; o que importa é separar as seções.
+- **Presença:** o questionário da Aula 2 vale como presença de 09/12; o da Aula 3 foi adiado.
+- **Grupos:** serão montados na área **Equipes** da plataforma, combinados pelo fórum (sem grupo de WhatsApp). Ainda não criados em 09/12.
+- **Calendário:** o professor vai marcar uma **aula extra** para recuperar o atraso.
 
 ## Armadilhas
 - O modelo pode **resistir ao ataque e inventar uma resposta plausível**; validar só "a conta existe" aceita isso calado.
