@@ -47,6 +47,14 @@ O loop encerra quando: o lançamento foi registrado e o modelo respondeu sem fer
 
 Todo lançamento sai como "pendente de conferência humana".
 
+## Aulas do curso (fichas de estudo e notebooks)
+
+| Aula | Tema | Material |
+|---|---|---|
+| 1 | O que é um agente inteligente | [ficha](aulas/aula01/FICHA.md) · experimentos em `docs/experimentos.md` |
+| 2 | O agent loop e prompts para agentes | [ficha](aulas/aula02/FICHA.md) · [notebooks e resultados](aulas/aula02/README.md) (inclui defesa em camadas contra prompt injection: 7/10 → 10/10) |
+| 3 | Tools e function calling | ficha em preparação |
+
 ## Estrutura
 
 `src/accounting_agent/` (`llm`, `agents`, `tools`, `skills`, `config.py`), `tests/`, `docs/` (relatório, experimentos, evidências), `avaliacao/` (casos, gabarito e resultado). A pasta `skills` fica reservada para o Ciclo 2.
