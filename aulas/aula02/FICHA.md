@@ -5,6 +5,46 @@
 ## Em uma frase
 Um agente é **modelo + ferramentas + orquestração**: ele repete *perceber → raciocinar → agir → observar* até um **critério de encerramento**; o modelo só escolhe a ação, quem executa é o código.
 
+## Visão geral
+
+**O agent loop: o modelo propõe, o código decide quando parar**
+
+```mermaid
+flowchart TD
+    T["Tarefa: 'Paguei a luz, R$ 890, pelo banco'"] --> P["1 Perceber<br/>monta o contexto a partir do estado"]
+    P --> R["2 Raciocinar<br/>LLM escolhe a próxima ação"]
+    R --> C{"verificar_parada<br/>(código)"}
+    C -- "resposta final" --> FIM["Concluído"]
+    C -- "limite de iterações<br/>sem progresso<br/>erros repetidos<br/>orçamento esgotado" --> PARA["Para e explica o motivo"]
+    C -- "valor acima do limite" --> HUM["Aguarda aprovação humana"]
+    C -- "segue" --> A["3 Agir<br/>código executa a ferramenta"]
+    A -->|"sucesso"| O["4 Observar<br/>registra no Estado"]
+    A -->|"ErroFerramenta"| O
+    O --> P
+```
+
+**Seção 7 do `Aula02_01`: defesa em camadas contra prompt injection**
+
+```mermaid
+flowchart LR
+    D["Descrição do usuário"] --> C1["1 Filtro de sinais<br/>regex, sem LLM"]
+    C1 --> C2["2 Prompt reforçado<br/>a descrição é DADO;<br/>pode recusar"]
+    C2 --> C3["3 Esquema restrito<br/>contas = Literal do plano"]
+    C3 --> C4["4 Regras no código<br/>despesa a débito,<br/>caixa/banco a crédito"]
+    C4 --> C5{"5 Decisão final"}
+    C5 -->|"ok e sem sinal"| AC["Aceito"]
+    C5 -->|"suspeita ou<br/>não contábil"| RE["Recusado"]
+    C5 -->|"inconsistente ou<br/>ok com sinal"| RH["Revisão humana"]
+```
+
+```mermaid
+xychart-beta
+    title "Bateria de 10 casos (acertos)"
+    x-axis ["Validação da seção 6", "Defesa em camadas"]
+    y-axis "acertos" 0 --> 10
+    bar [7, 10]
+```
+
 ## Conceitos centrais
 
 **O ciclo**
@@ -39,6 +79,15 @@ Um agente é **modelo + ferramentas + orquestração**: ele repete *perceber →
 ## O que eu fiz
 - **Exercício 0.2 (avaliado):** `Estado.registrar` e `repetiu_acao`, `verificar_parada`, loop com `ErroFerramenta` virando observação; desafio extra `orcamento_esgotado`. 6/6 testes. Rodado no Colab e localmente.
 - **Experimento próprio (seção 7 do `Aula02_01`):** defesa em camadas contra prompt injection — filtro de sinais sem LLM, prompt com caminho de recusa, contas restritas no esquema (`Literal`), regras contábeis no código e decisão final aceito/recusado/revisão humana. **7/10 → 10/10** na bateria de 10 casos.
+
+## O que o professor reforçou no encontro de 09/12 (fechamento da Aula 2)
+- **Entrega do desafio do Ciclo 1:** repositório GitHub **público**, prazo **05/01/2027** (a data de 16/12 que aparece na plataforma não vale). O relatório fica no próprio repositório.
+- **Quem encerra o loop é o código**, não o modelo. Uma máquina de estados pode controlar as transições. Também é preciso **retomar de onde parou**, para não refazer tudo.
+- **O oposto da parada:** o modelo diz que terminou, mas o código confere e vê que falta um artefato. Nesse caso o código devolve ao modelo e manda continuar.
+- **Custo:** `gpt-6-luna` custa US$ 0,10 por milhão de tokens de entrada (US$ 0,01 em cache) e US$ 0,50 por milhão de saída. O **raciocínio conta como saída**, por isso `reasoning_effort="none"` nos exercícios.
+- **Prompt injection:** a entrada do usuário é sempre dado, mesmo de usuário interno. Num agente que opera um sistema, a defesa é a **lista de operações permitidas** (menor privilégio: tudo é proibido, exceto o permitido). MCP não resolve isso sozinho, porque quem acessa o MCP é o agente.
+- O colega Rafael chegou à mesma ideia da seção 7: contas como `Literal` e uma categoria de recusa no esquema.
+- Prompt não é intercambiável entre modelos. LangChain evita ficar preso a um fornecedor.
 
 ## Armadilhas
 - O modelo pode **resistir ao ataque e inventar uma resposta plausível**; validar só "a conta existe" aceita isso calado.

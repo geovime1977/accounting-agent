@@ -5,6 +5,42 @@
 ## Em uma frase
 Um agente é um LLM que **dirige o próprio processo e escolhe as ferramentas**; o curso existe para atravessar a distância entre o protótipo que funciona na demo e o sistema que roda em produção.
 
+## Visão geral
+
+**Qual solução usar?**
+
+```mermaid
+flowchart TD
+    A["Tenho uma tarefa com IA"] --> B{"Basta uma resposta em texto?"}
+    B -- sim --> C["LLM ou chatbot"]
+    B -- não --> D{"Os passos são sempre os mesmos?"}
+    D -- sim --> E["Workflow<br/>caminho fixo no código"]
+    D -- não --> F{"Risco alto ou auditoria?"}
+    F -- sim --> G["Workflow + aprovação humana"]
+    F -- não --> H["Agente<br/>o LLM decide o próximo passo"]
+```
+
+**O projeto integrador: AccountingAgent**
+
+```mermaid
+flowchart LR
+    R["1 Recebe<br/>documento fiscal"] --> I["2 Interpreta<br/>natureza da operação"]
+    I --> P["3 Propõe<br/>lançamento + justificativa"]
+    P --> V["4 Valida<br/>confere e dá confiança"]
+    V --> A["5 Aprova<br/>humano decide e fica registrado"]
+    A --> O["6 Opera<br/>API em contêiner"]
+```
+
+**Os três experimentos e o que cada um ensinou**
+
+```mermaid
+flowchart LR
+    E1["Repetir a pergunta 3x"] -->|"redação muda"| L1["Saída estruturada"]
+    E2["Pedir saldo do banco"] -->|"modelo não tem o dado"| L2["Ferramentas"]
+    E3["Dar o plano de contas"] -->|"resposta melhora"| L3["Contexto"]
+    L1 & L2 & L3 --> A2["Aula 2: agent loop"]
+```
+
 ## Conceitos centrais
 
 | Termo | O que é | Quando usar |

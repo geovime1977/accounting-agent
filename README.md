@@ -49,11 +49,13 @@ Todo lançamento sai como "pendente de conferência humana".
 
 ## Aulas do curso (fichas de estudo e notebooks)
 
+Cada ficha tem fluxogramas (Mermaid, que o GitHub desenha sozinho), conceitos, o que foi feito, armadilhas e perguntas de revisão.
+
 | Aula | Tema | Material |
 |---|---|---|
 | 1 | O que é um agente inteligente | [ficha](aulas/aula01/FICHA.md) · experimentos em `docs/experimentos.md` |
 | 2 | O agent loop e prompts para agentes | [ficha](aulas/aula02/FICHA.md) · [notebooks e resultados](aulas/aula02/README.md) (inclui defesa em camadas contra prompt injection: 7/10 → 10/10) |
-| 3 | Tools e function calling | ficha em preparação |
+| 3 | Tools e function calling | [ficha (prévia, a aula ao vivo começa no próximo encontro)](aulas/aula03/FICHA.md) |
 
 ## Estrutura
 
