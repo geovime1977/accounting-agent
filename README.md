@@ -49,13 +49,15 @@ Todo lançamento sai como "pendente de conferência humana".
 
 ## Aulas do curso (fichas de estudo e notebooks)
 
+Se um notebook não abrir no GitHub, troque `github.com` por `nbviewer.org/github` no endereço.
+
 Cada ficha tem fluxogramas (Mermaid, que o GitHub desenha sozinho), conceitos, o que foi feito, armadilhas e perguntas de revisão.
 
 | Aula | Tema | Material |
 |---|---|---|
-| 1 | O que é um agente inteligente | [ficha](aulas/aula01/FICHA.md) · experimentos em `docs/experimentos.md` |
-| 2 | O agent loop e prompts para agentes | [ficha](aulas/aula02/FICHA.md) · [notebooks e resultados](aulas/aula02/README.md) (inclui defesa em camadas contra prompt injection: 7/10 → 10/10) |
-| 3 | Tools e function calling | [ficha (prévia, a aula ao vivo começa no próximo encontro)](aulas/aula03/FICHA.md) |
+| 1 | O que é um agente inteligente | [ficha](aulas/aula01/FICHA.md) · **[atividade: 3 experimentos](docs/experimentos.md)** · [primeira chamada](scripts/primeira_chamada.py) |
+| 2 | O agent loop e prompts para agentes | [ficha](aulas/aula02/FICHA.md) · **[exercício AccountingAgent 0.2](aulas/aula02/Aula02_03_exercicio_AccountingAgent_0_2.ipynb)** (6/6 testes + desafio extra) · [notebook de prompts + defesa em camadas](aulas/aula02/Aula02_01_prompts_para_agentes.ipynb) (7/10 → 10/10) · [resultados](aulas/aula02/README.md) |
+| 3 | Tools e function calling | [ficha (prévia)](aulas/aula03/FICHA.md) · exercício 0.3 a fazer |
 
 ## Estrutura
 
